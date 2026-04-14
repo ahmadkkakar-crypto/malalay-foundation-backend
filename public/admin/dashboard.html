@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malalay Foundation - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        /* Admin Wrapper */
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a5276 0%, #2980b9 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            max-width: 150px;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            gap: 1rem;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-left: 4px solid #f39c12;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #e74c3c;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .user-info i {
+            font-size: 1.8rem;
+            color: #2980b9;
+        }
+
+        .content-area {
+            padding: 2rem;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2980b9;
+        }
+
+        /* Gallery Grid */
+        .gallery-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #2980b9;
+            color: white;
+            border-color: #2980b9;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .gallery-item-info {
+            padding: 1rem;
+        }
+
+        .gallery-item-caption {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .gallery-item-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            padding: 0.8rem 1.5rem;
+            background: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #1a5276;
+            transform: translateY(-2px);
+        }
+
+        .btn-edit, .btn-delete {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        /* Events List */
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .event-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .event-info h3 {
+            margin-bottom: 0.5rem;
+            color: #2980b9;
+        }
+
+        .event-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Programs List */
+        .programs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .program-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .program-card h3 {
+            color: #2980b9;
+            margin-bottom: 0.5rem;
+        }
+
+        .program-card p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .program-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Donations Table */
+        .donations-table-container {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .donations-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .donations-table th,
+        .donations-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .donations-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .donations-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #27ae60;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-control,
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus,
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2980b9;
+        }
+
+        /* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
+}
+
+.modal-content {
+    background: white;
+    margin: 20px auto;
+    padding: 1.5rem;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    animation: slideDown 0.3s ease;
+    position: relative;
+}
+
+/* Better form spacing for modal */
+.modal-content .form-group {
+    margin-bottom: 1rem;
+}
+
+.modal-content .form-group label {
+    font-size: 0.9rem;
+}
+
+.modal-content .form-group input,
+.modal-content .form-group select,
+.modal-content .form-group textarea {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+}
+
+.modal-content .btn-primary {
+    padding: 0.6rem 1rem;
+    margin-top: 0.5rem;
+}
+
+/* Make modal scrollbar nicer */
+.modal-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: #2980b9;
+    border-radius: 3px;
+}
+
+        .close {
+            float: right;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #e74c3c;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .event-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .donations-table {
+                font-size: 0.85rem;
+            }
+            
+            .donations-table th,
+            .donations-table td {
+                padding: 0.5rem;
+            }
+        }
+        /* Modal responsive for small screens */
+@media (max-width: 576px) {
+    .modal-content {
+        margin: 10px auto;
+        padding: 1rem;
+        max-height: calc(100vh - 20px);
+    }
+    
+    .modal-content .form-group {
+        margin-bottom: 0.8rem;
+    }
+    
+    .modal-content h2 {
+        font-size: 1.3rem;
+    }
+}
+/* File input styling */
+.file-input-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.file-input-wrapper input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.custom-file-label {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    background: #f0f0f0;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+    transition: all 0.3s;
+    width: 100%;
+    text-align: center;
+}
+
+.custom-file-label:hover {
+    background: #e0e0e0;
+    border-color: #2980b9;
+}
+
+.custom-file-label i {
+    margin-right: 0.5rem;
+    color: #2980b9;
+}
+
+.file-name {
+    display: block;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 0.3rem;
+    text-align: left;
+}
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Malalay Foundation</h3>
+                <p style="font-size: 0.8rem; opacity: 0.8;">Admin Panel</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </div>
+                <div class="nav-item" data-section="gallery">
+                    <i class="fas fa-images"></i> Gallery Manager
+                </div>
+                <div class="nav-item" data-section="events">
+                    <i class="fas fa-calendar-alt"></i> Events & Banners
+                </div>
+                <div class="nav-item" data-section="programs">
+                    <i class="fas fa-hand-holding-heart"></i> Programs
+                </div>
+                <div class="nav-item" data-section="donations">
+                    <i class="fas fa-chart-line"></i> Donations
+                </div>
+                                <div class="nav-item" data-section="fundraisers">
+                    <i class="fas fa-bullhorn"></i> Emergency Appeals
+                </div>
+                <div class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i> Settings
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="adminUsername">Admin</span>
+                </div>
+            </header>
+            
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section active">
+                    <h1>Dashboard</h1>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <h3>Loading...</h3>
+                            <div class="stat-value">-</div>
+                        </div>
+                    </div>
+                    <div id="recentDonations"></div>
+                </div>
+                
+                <!-- Gallery Section -->
+                <div id="gallery-section" class="section">
+                    <div class="section-header">
+                        <h1>Gallery Manager</h1>
+                        <button class="btn-primary" onclick="openUploadModal()">
+                            <i class="fas fa-upload"></i> Upload New Image
+                        </button>
+                    </div>
+                    
+                    <div class="gallery-filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="livestock">Livestock</button>
+                        <button class="filter-btn" data-filter="water">Water Wells</button>
+                        <button class="filter-btn" data-filter="medical">Medical</button>
+                        <button class="filter-btn" data-filter="education">Education</button>
+                        <button class="filter-btn" data-filter="orphans">Orphans</button>
+                    </div>
+                    
+                    <div class="gallery-grid" id="galleryGrid">
+                        <p>Loading gallery...</p>
+                    </div>
+                </div>
+                
+                <!-- Events Section -->
+                <div id="events-section" class="section">
+                    <div class="section-header">
+                        <h1>Events & Banner Manager</h1>
+                        <button class="btn-primary" onclick="openEventModal()">
+                            <i class="fas fa-plus"></i> Add New Event
+                        </button>
+                    </div>
+                    
+                    <div class="events-list" id="eventsList">
+                        <p>Loading events...</p>
+                    </div>
+                </div>
+                
+                <!-- Programs Section -->
+                <div id="programs-section" class="section">
+                    <div class="section-header">
+                        <h1>Programs Manager</h1>
+                    </div>
+                    
+                    <div class="programs-list" id="programsList">
+                        <p>Loading programs...</p>
+                    </div>
+                </div>
+                
+                <!-- Donations Section -->
+                <div id="donations-section" class="section">
+                    <h1>Donations History</h1>
+                    <div class="donations-table-container">
+                        <table class="donations-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Donor Name</th>
+                                    <th>Email</th>
+                                    <th>Amount</th>
+                                    <th>Program</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donationsTableBody">
+                                <tr><td colspan="6">Loading donations...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                                <!-- Fundraisers Section -->
+                <div id="fundraisers-section" class="section">
+                    <div class="section-header">
+                        <h1>Emergency Appeals</h1>
+                        <button class="btn-primary" onclick="openFundraiserModal()">
+                            <i class="fas fa-plus"></i> Create Appeal
+                        </button>
+                    </div>
+                    <div class="fundraisers-list" id="fundraisersList">
+                        <p>Loading appeals...</p>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings-section" class="section">
+                    <h1>Website Settings</h1>
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label>Hero Title</label>
+                            <input type="text" id="hero_title" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Hero Subtitle</label>
+                            <textarea id="hero_subtitle" class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeUploadModal()">&times;</span>
+            <h2>Upload New Image</h2>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-group">
+    <label>Image File</label>
+    <div class="file-input-wrapper">
+        <label for="uploadImage" class="custom-file-label">
+            <i class="fas fa-cloud-upload-alt"></i> Choose Image File
+        </label>
+        <input type="file" id="uploadImage" name="image" accept="image/*" required style="display: none;">
+    </div>
+    <small class="file-name" id="uploadFileName">No file chosen</small>
+</div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="livestock">Livestock Program</option>
+                        <option value="water">Water Wells</option>
+                        <option value="medical">Medical Aid</option>
+                        <option value="education">Education</option>
+                        <option value="orphans">Orphan Support</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Caption</label>
+                    <input type="text" name="caption" placeholder="Enter image caption">
+                </div>
+                <button type="submit" class="btn-primary">Upload</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Event Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEventModal()">&times;</span>
+            <h2 id="eventModalTitle">Add New Event</h2>
+            <form id="eventForm">
+                <input type="hidden" id="eventId">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="eventTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="eventDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Link (optional)</label>
+                    <input type="text" id="eventLink" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Display Order</label>
+                    <input type="number" id="eventOrder" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Active</label>
+                    <select id="eventActive">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Save Event</button>
+            </form>
+        </div>
+    </div>
+        <!-- Fundraiser Modal -->
+    <div id="fundraiserModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFundraiserModal()">&times;</span>
+            <h2 id="fundraiserModalTitle">Create Emergency Appeal</h2>
+            <form id="fundraiserForm" enctype="multipart/form-data">
+                <input type="hidden" id="fundraiserId">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="fundraiserTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="fundraiserDescription" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+    <label>Image (optional)</label>
+    <div class="file-input-wrapper">
+        <label for="fundraiserImage" class="custom-file-label">
+            <i class="fas fa-cloud-upload-alt"></i> Choose Image File
+        </label>
+        <input type="file" id="fundraiserImage" accept="image/*" style="display: none;">
+    </div>
+    <small class="file-name" id="selectedFileName">No file chosen</small>
+</div>
+                <div class="form-group">
+                    <label>Target Amount ($)</label>
+                    <input type="number" id="fundraiserTarget" step="1000" required>
+                </div>
+                <div class="form-group">
+                    <label>Currently Raised ($)</label>
+                    <input type="number" id="fundraiserRaised" step="100" value="0">
+                </div>
+                <div class="form-group">
+                    <label>End Date (optional)</label>
+                    <input type="date" id="fundraiserEndDate">
+                </div>
+                <div class="form-group">
+                    <label>Active</label>
+                    <select id="fundraiserActive">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Save Appeal</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Check authentication
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/admin/check-auth');
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = '/admin';
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = '/admin';
+            }
+        }
+        
+        // Load all dashboard data
+        async function loadDashboard() {
+            await loadStats();
+            await loadRecentDonations();
+            await loadGallery();
+            await loadEvents();
+            await loadPrograms();
+            await loadDonations();
+            await loadSettings();
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/donation-stats');
+                const stats = await response.json();
+                
+                const statsGrid = document.getElementById('statsGrid');
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <h3>Total Donations</h3>
+                        <div class="stat-value">$${stats.total ? stats.total.toLocaleString() : '0'}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Number of Donations</h3>
+                        <div class="stat-value">${stats.count || 0}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Gallery Images</h3>
+                        <div class="stat-value" id="galleryCount">-</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load recent donations
+        async function loadRecentDonations() {
+            try {
+                const response = await fetch('/api/admin/donations');
+                const donations = await response.json();
+                
+                const recentDiv = document.getElementById('recentDonations');
+                if (donations.length > 0) {
+                    recentDiv.innerHTML = `
+                        <h2>Recent Donations</h2>
+                        <div class="donations-table-container">
+                            <table class="donations-table">
+                                <thead><tr><th>Date</th><th>Donor</th><th>Amount</th><th>Program</th></tr></thead>
+                                <tbody>
+                                    ${donations.slice(0, 5).map(d => `
+                                        <tr>
+                                            <td>${new Date(d.created_at).toLocaleDateString()}</td>
+                                            <td>${d.donor_name || 'Anonymous'}</td>
+                                            <td>$${d.amount}</td>
+                                            <td>${d.program || 'General'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    recentDiv.innerHTML = '<p>No donations yet.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading recent donations:', error);
+            }
+        }
+        
+        // Load gallery
+        async function loadGallery(category = 'all') {
+            try {
+                const url = category === 'all' ? '/api/gallery' : `/api/gallery?category=${category}`;
+                const response = await fetch(url);
+                const images = await response.json();
+                
+                const galleryGrid = document.getElementById('galleryGrid');
+                if (images.length > 0) {
+                    galleryGrid.innerHTML = images.map(img => `
+                        <div class="gallery-item">
+                            <img src="${img.filepath}" alt="${img.caption}">
+                            <div class="gallery-item-info">
+                                <div class="gallery-item-caption">${img.caption || 'No caption'}</div>
+                                <div class="gallery-item-actions">
+                                    <button class="btn-edit" onclick="editGalleryItem(${img.id})">Edit</button>
+                                    <button class="btn-delete" onclick="deleteGalleryItem(${img.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    galleryGrid.innerHTML = '<p>No images found. Upload some images to get started.</p>';
+                }
+                
+                document.getElementById('galleryCount') && (document.getElementById('galleryCount').textContent = images.length);
+            } catch (error) {
+                console.error('Error loading gallery:', error);
+            }
+        }
+        
+        // Delete gallery item
+        async function deleteGalleryItem(id) {
+            if (confirm('Are you sure you want to delete this image?')) {
+                try {
+                    const response = await fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        alert('Image deleted successfully');
+                        loadGallery();
+                    } else {
+                        alert('Failed to delete image');
+                    }
+                } catch (error) {
+                    console.error('Error deleting image:', error);
+                }
+            }
+        }
+        
+        // Edit gallery item
+        function editGalleryItem(id) {
+            const newCaption = prompt('Enter new caption:');
+            if (newCaption !== null) {
+                fetch(`/api/admin/gallery/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ caption: newCaption, category: 'livestock' })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Caption updated successfully');
+                        loadGallery();
+                    } else {
+                        alert('Failed to update caption');
+                    }
+                });
+            }
+        }
+        
+        // Load events
+        async function loadEvents() {
+            try {
+                const response = await fetch('/api/admin/events');
+                const events = await response.json();
+                
+                const eventsList = document.getElementById('eventsList');
+                if (events.length > 0) {
+                    eventsList.innerHTML = events.map(event => `
+                        <div class="event-card">
+                            <div class="event-info">
+                                <h3>${event.title}</h3>
+                                <p>${event.description || 'No description'}</p>
+                                <small>Order: ${event.display_order} | Active: ${event.is_active ? 'Yes' : 'No'}</small>
+                            </div>
+                            <div class="event-actions">
+                                <button class="btn-edit" onclick="editEvent(${event.id})">Edit</button>
+                                <button class="btn-delete" onclick="deleteEvent(${event.id})">Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    eventsList.innerHTML = '<p>No events found. Create your first event!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+            }
+        }
+        
+        // Open event modal
+        function openEventModal(event = null) {
+            const modal = document.getElementById('eventModal');
+            if (event) {
+                document.getElementById('eventModalTitle').textContent = 'Edit Event';
+                document.getElementById('eventId').value = event.id;
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventDescription').value = event.description || '';
+                document.getElementById('eventLink').value = event.link || '';
+                document.getElementById('eventOrder').value = event.display_order || 0;
+                document.getElementById('eventActive').value = event.is_active;
+            } else {
+                document.getElementById('eventModalTitle').textContent = 'Add New Event';
+                document.getElementById('eventForm').reset();
+                document.getElementById('eventId').value = '';
+            }
+            modal.style.display = 'block';
+        }
+        
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+        }
+        
+        // Save event
+        document.getElementById('eventForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('eventId').value;
+            const eventData = {
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDescription').value,
+                link: document.getElementById('eventLink').value,
+                display_order: parseInt(document.getElementById('eventOrder').value),
+                is_active: parseInt(document.getElementById('eventActive').value)
+            };
+            
+            try {
+                const url = id ? `/api/admin/events/${id}` : '/api/admin/events';
+                const method = id ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData)
+                });
+                
+                if (response.ok) {
+                    alert(id ? 'Event updated successfully' : 'Event created successfully');
+                    closeEventModal();
+                    loadEvents();
+                } else {
+                    alert('Failed to save event');
+                }
+            } catch (error) {
+                console.error('Error saving event:', error);
+            }
+        });
+        
+        // Delete event
+        async function deleteEvent(id) {
+            if (confirm('Are you sure you want to delete this event?')) {
+                try {
+                    const response = await fetch(`/api/admin/events/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        alert('Event deleted successfully');
+                        loadEvents();
+                    } else {
+                        alert('Failed to delete event');
+                    }
+                } catch (error) {
+                    console.error('Error deleting event:', error);
+                }
+            }
+        }
+        
+        // Edit event
+        async function editEvent(id) {
+            try {
+                const response = await fetch('/api/admin/events');
+                const events = await response.json();
+                const event = events.find(e => e.id === id);
+                if (event) openEventModal(event);
+            } catch (error) {
+                console.error('Error loading event:', error);
+            }
+        }
+        
+        // Load programs
+        async function loadPrograms() {
+            try {
+                const response = await fetch('/api/admin/programs');
+                const programs = await response.json();
+                
+                const programsList = document.getElementById('programsList');
+                programsList.innerHTML = programs.map(program => `
+                    <div class="program-card">
+                        <h3>${program.title}</h3>
+                        <p>${program.description}</p>
+                        <div class="program-actions">
+                            <button class="btn-edit" onclick="editProgram(${program.id})">Edit</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading programs:', error);
+            }
+        }
+        
+        // Edit program
+        function editProgram(id) {
+            const newTitle = prompt('Enter new program title:');
+            const newDescription = prompt('Enter new program description:');
+            const newButtonText = prompt('Enter button text:');
+            
+            if (newTitle && newDescription) {
+                fetch(`/api/admin/programs/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: newTitle,
+                        description: newDescription,
+                        button_text: newButtonText,
+                        button_link: '#donate',
+                        display_order: 0,
+                        is_active: 1
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Program updated successfully');
+                        loadPrograms();
+                    } else {
+                        alert('Failed to update program');
+                    }
+                });
+            }
+        }
+        
+        // Load donations
+        async function loadDonations() {
+            try {
+                const response = await fetch('/api/admin/donations');
+                const donations = await response.json();
+                
+                const tableBody = document.getElementById('donationsTableBody');
+                if (donations.length > 0) {
+                    tableBody.innerHTML = donations.map(d => `
+                        <tr>
+                            <td>${new Date(d.created_at).toLocaleDateString()}</td>
+                            <td>${d.donor_name || 'Anonymous'}</td>
+                            <td>${d.donor_email || '-'}</td>
+                            <td>$${d.amount}</td>
+                            <td>${d.program || 'General'}</td>
+                            <td><span class="status-badge">${d.status}</span></td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="6">No donations recorded yet</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading donations:', error);
+            }
+        }
+        
+        // Load settings
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const settings = await response.json();
+                document.getElementById('hero_title').value = settings.hero_title || '';
+                document.getElementById('hero_subtitle').value = settings.hero_subtitle || '';
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+        
+        // Save settings
+        document.getElementById('settingsForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const settings = {
+                hero_title: document.getElementById('hero_title').value,
+                hero_subtitle: document.getElementById('hero_subtitle').value
+            };
+            
+            try {
+                const response = await fetch('/api/admin/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+                
+                if (response.ok) {
+                    alert('Settings saved successfully');
+                } else {
+                    alert('Failed to save settings');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+            }
+        });
+        
+        // Upload image
+        document.getElementById('uploadForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/api/admin/gallery/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    alert('Image uploaded successfully');
+                    closeUploadModal();
+                    loadGallery();
+                } else {
+                    alert('Failed to upload image');
+                }
+            } catch (error) {
+                console.error('Error uploading image:', error);
+            }
+        });
+        
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'block';
+        }
+        
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+        }
+
+        // Show selected file name
+document.getElementById('fundraiserImage')?.addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || 'No file chosen';
+    document.getElementById('selectedFileName').textContent = fileName;
+});
+        
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                
+                const section = item.getAttribute('data-section');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(`${section}-section`).classList.add('active');
+                
+                if (section === 'gallery') loadGallery();
+                if (section === 'events') loadEvents();
+                if (section === 'programs') loadPrograms();
+                if (section === 'donations') loadDonations();
+            });
+        });
+        
+        // Gallery filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadGallery(btn.getAttribute('data-filter'));
+            });
+        });
+        
+        // Logout
+        document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin';
+        });
+        
+        // Mobile menu
+        document.getElementById('menuToggle')?.addEventListener('click', () => {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+        
+        // Close modals
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Initialize
+        checkAuth();
+        loadDashboard();
+
+        // File name display for fundraiser image
+document.getElementById('fundraiserImage')?.addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || 'No file chosen';
+    document.getElementById('selectedFileName').textContent = fileName;
+});
+
+// File name display for gallery upload
+document.getElementById('uploadImage')?.addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || 'No file chosen';
+    document.getElementById('uploadFileName').textContent = fileName;
+});
+    </script>
+    <script src="/admin-files/admin/dashboard.js"></script>
+</body>
+</html>
